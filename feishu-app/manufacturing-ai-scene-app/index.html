@@ -1,0 +1,1857 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>制造业 AI 场景地图</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23eef1ed'/%3E%3Crect x='10' y='10' width='44' height='44' fill='%23fbfbf7' stroke='%2316191b' stroke-width='3'/%3E%3Cpath d='M20 22h8v8h-8zM36 22h8v8h-8zM20 38h8v8h-8zM36 38h8v8h-8z' fill='%232f6f4e'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #eef1ed;
+      --surface: #fbfbf7;
+      --surface-2: #f4f5ef;
+      --ink: #16191b;
+      --muted: #68706e;
+      --line: #cfd5ce;
+      --line-strong: #aab4ac;
+      --blue: #1d5d83;
+      --green: #2f6f4e;
+      --red: #a5412e;
+      --amber: #c78422;
+      --steel: #33414a;
+      --shadow: 0 10px 26px rgba(31, 42, 43, .08);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(31, 42, 43, .045) 1px, transparent 1px),
+        linear-gradient(180deg, #eef1ed, #f8f6ee 58%, #edf1ea);
+      background-size: 32px 32px, auto;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--line);
+      background: rgba(251, 251, 247, .94);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--ink);
+      background:
+        linear-gradient(135deg, rgba(29, 93, 131, .16), transparent 49%),
+        var(--surface-2);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 6px;
+      flex: 0 0 auto;
+      box-shadow: 5px 5px 0 rgba(22, 25, 27, .10);
+    }
+
+    .brand-mark span {
+      border: 1px solid rgba(22, 25, 27, .48);
+      background: #fff;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 24px;
+      line-height: 1.08;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .source-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .source-actions a,
+    .ghost-btn {
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--steel);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ghost-btn {
+      display: none;
+    }
+
+    .source-actions a:hover,
+    .ghost-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .workspace {
+      max-width: 1380px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 16px 20px 24px;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(251, 251, 247, .93);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, #fffdf8, #f2f4ef);
+    }
+
+    .panel-head h2,
+    .panel-head h3 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .count-pill {
+      min-width: 28px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--steel);
+    }
+
+    .filters {
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      background: #f7f8f3;
+    }
+
+    .searchbox {
+      position: relative;
+    }
+
+    .searchbox input {
+      width: 100%;
+      height: 36px;
+      padding: 0 11px 0 34px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      font-size: 13px;
+    }
+
+    .searchbox::before {
+      content: "⌕";
+      position: absolute;
+      left: 11px;
+      top: 6px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .advanced-row,
+    #maturityFilter {
+      display: none;
+    }
+
+    .filters select {
+      min-width: 0;
+      height: 36px;
+      padding: 0 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--steel);
+      outline: none;
+      font-size: 13px;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .toggle-line input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--blue);
+    }
+
+    .category-list {
+      max-height: calc(100vh - 184px);
+      overflow: auto;
+      padding: 10px;
+    }
+
+    .category {
+      border: 1px solid var(--line);
+      background: #fffefa;
+      border-radius: 7px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .category-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 10px 9px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .category-title small {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .scene-grid {
+      display: grid;
+      gap: 6px;
+      padding: 8px;
+    }
+
+    .scene-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 7px 8px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      text-align: left;
+      color: var(--ink);
+    }
+
+    .scene-btn:hover {
+      background: #f4f7f5;
+      border-color: var(--line);
+    }
+
+    .scene-btn.active {
+      background: #e8f1ed;
+      border-color: var(--green);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .scene-btn .name {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .scene-btn .meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      justify-self: end;
+    }
+
+    .match-dot {
+      display: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--line-strong);
+    }
+
+    .match-dot.hot { background: var(--green); }
+    .match-dot.mid { background: var(--amber); }
+    .match-dot.empty { background: #c9cfca; }
+
+    .main-panel {
+      min-height: calc(100vh - 98px);
+    }
+
+    .stats-strip {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: #f7f8f3;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 7px;
+      padding: 10px;
+      min-height: 64px;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 23px;
+      line-height: 1;
+      margin-bottom: 7px;
+      font-family: "STSong", "SimSun", serif;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .case-toolbar {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .case-toolbar .title-block h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+      font-family: "STSong", "SimSun", serif;
+    }
+
+    .case-toolbar .title-block p {
+      margin: 6px 0 0;
+      color: #3f4848;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .scene-brief {
+      margin-top: 10px;
+      display: grid;
+      gap: 7px;
+      max-width: 860px;
+    }
+
+    .brief-row {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 10px;
+      color: #343a3c;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .brief-row b {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .segment {
+      display: none;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+      flex: 0 0 auto;
+    }
+
+    .segment button {
+      height: 34px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      padding: 0 10px;
+      color: var(--steel);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .segment button:last-child {
+      border-right: 0;
+    }
+
+    .segment button.active {
+      background: var(--steel);
+      color: #fff;
+    }
+
+    .case-list {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .case-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 13px 15px 13px 18px;
+      display: grid;
+      gap: 10px;
+      min-height: auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .case-card:hover {
+      border-color: var(--line-strong);
+      background: #fffefa;
+    }
+
+    .case-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--line-strong);
+    }
+
+    .case-card.strong::before { background: var(--green); }
+    .case-card.medium::before { background: var(--amber); }
+    .case-card.reference::before { background: var(--blue); }
+
+    .case-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .case-top > div {
+      min-width: 0;
+    }
+
+    .case-title {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .case-customer {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 3px 7px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: #f9faf6;
+      color: var(--steel);
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .badge.strong { border-color: rgba(47, 111, 78, .45); color: var(--green); background: #edf6f0; }
+    .badge.medium { border-color: rgba(199, 132, 34, .48); color: #8a5d1e; background: #fff7e8; }
+    .badge.reference { border-color: rgba(29, 93, 131, .40); color: var(--blue); background: #edf6fb; }
+
+    .case-summary {
+      display: none;
+      margin: 0;
+      color: #343a3c;
+      line-height: 1.65;
+      font-size: 13px;
+    }
+
+    .reason-box {
+      border-left: 0;
+      padding: 8px 10px;
+      display: grid;
+      gap: 9px;
+      grid-template-columns: 68px minmax(0, 1fr);
+      align-items: start;
+      background: #f7f8f3;
+      box-shadow: inset 2px 0 0 var(--line-strong);
+    }
+
+    .reason-box b {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .reason-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .case-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tag {
+      min-height: 22px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--steel);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .case-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 0;
+      flex: 0 0 auto;
+    }
+
+    .open-link {
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .open-link:hover {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .62);
+      text-align: center;
+      padding: 34px;
+    }
+
+    .empty-state b {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 20px;
+      font-family: "STSong", "SimSun", serif;
+    }
+
+    .empty-state span {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .detail-panel {
+      display: none;
+      position: sticky;
+      top: 86px;
+    }
+
+    .detail-body {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      max-height: calc(100vh - 110px);
+      overflow: auto;
+    }
+
+    .scene-title h2 {
+      margin: 0;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .scene-title p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .detail-block {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      padding: 12px;
+    }
+
+    .detail-block h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--steel);
+    }
+
+    .detail-block p,
+    .detail-block li {
+      margin: 0;
+      color: #343a3c;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .detail-block ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 5px;
+    }
+
+    .learning-path {
+      display: grid;
+      gap: 8px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--steel);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .step div:last-child {
+      color: #343a3c;
+      font-size: 13px;
+      line-height: 1.55;
+      padding-top: 3px;
+    }
+
+    .coverage-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .coverage-table th,
+    .coverage-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 7px 5px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .coverage-table th {
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .coverage-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 70;
+      max-width: 360px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 8px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      line-height: 1.5;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .24s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 1240px) {
+      .workspace {
+        grid-template-columns: 280px minmax(0, 1fr);
+      }
+      .detail-panel {
+        display: none;
+      }
+      .detail-body {
+        max-height: none;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .scene-title,
+      .detail-block:last-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .topbar-inner {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .source-actions {
+        justify-content: flex-start;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+      .main-panel {
+        order: -1;
+        min-height: auto;
+      }
+      .topbar-inner {
+        padding: 12px;
+      }
+      .brand-mark {
+        display: none;
+      }
+      .category-list {
+        max-height: none;
+      }
+      .stats-strip,
+      .case-list,
+      .detail-body {
+        grid-template-columns: 1fr;
+      }
+      .case-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+      .brief-row {
+        grid-template-columns: 64px 1fr;
+      }
+      .case-card {
+        padding: 14px 13px 14px 17px;
+      }
+      .case-footer {
+        align-items: flex-end;
+      }
+      .reason-box {
+        grid-template-columns: 64px minmax(0, 1fr);
+      }
+      .segment {
+        width: 100%;
+      }
+      .segment button {
+        flex: 1;
+      }
+      .brand h1 {
+        white-space: normal;
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" aria-label="制造业 AI 场景地图">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+          <h1>制造业 AI 场景地图</h1>
+        </div>
+        <nav class="source-actions" aria-label="资料入口">
+          <a href="https://bytedance.larkoffice.com/base/P2W4bPDFyaeDFXsxm5pcSVStn7r?table=tblb9fl0OCbUOWJQ&view=vew8HZVN8A" target="_blank" rel="noreferrer">Base 弹药库</a>
+          <a href="https://bytedance.larkoffice.com/wiki/TyG7wVnSei2V7ikZLuDcBMBKnKh" target="_blank" rel="noreferrer">制造业图谱</a>
+          <button class="ghost-btn" id="copyStateBtn" type="button">复制当前场景</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>二层小场景</h2>
+          <span class="count-pill" id="sceneTotal">0</span>
+        </div>
+        <section class="filters" aria-label="筛选条件">
+          <div class="searchbox">
+            <input id="searchInput" type="search" placeholder="搜索场景、案例、客户、产品" />
+          </div>
+          <div class="filter-row">
+            <select id="domainFilter" aria-label="业务域">
+              <option value="">全部业务域</option>
+            </select>
+            <select id="maturityFilter" aria-label="成熟度">
+              <option value="">全部成熟度</option>
+              <option value="M4">M4</option>
+              <option value="M3">M3</option>
+              <option value="M2">M2</option>
+              <option value="M1">M1</option>
+            </select>
+          </div>
+          <div class="filter-row advanced-row">
+            <select id="productFilter" aria-label="飞书产品">
+              <option value="">全部产品</option>
+            </select>
+            <select id="strengthFilter" aria-label="匹配强度">
+              <option value="">全部匹配</option>
+              <option value="strong">强匹配</option>
+              <option value="medium">中匹配</option>
+              <option value="reference">延展参考</option>
+            </select>
+          </div>
+          <label class="toggle-line">
+            <input id="onlyMatched" type="checkbox" />
+            只看强匹配
+          </label>
+        </section>
+        <section class="category-list" id="categoryList" aria-label="场景列表"></section>
+      </aside>
+
+      <section class="panel main-panel">
+        <div class="stats-strip">
+          <div class="stat"><b id="statScenes">0</b><span>白板小场景</span></div>
+          <div class="stat"><b id="statMatched">0</b><span>已有案例匹配</span></div>
+          <div class="stat"><b id="statCases">0</b><span>弹药库案例</span></div>
+          <div class="stat"><b id="statStrong">0</b><span>强匹配关系</span></div>
+        </div>
+        <div class="case-toolbar">
+          <div class="title-block">
+            <h2 id="activeSceneName">场景</h2>
+            <p id="activeSceneMeta"></p>
+            <div class="scene-brief" id="sceneQuickFacts"></div>
+          </div>
+          <div class="segment" role="tablist" aria-label="案例排序">
+            <button type="button" data-sort="priority" class="active">优先级</button>
+            <button type="button" data-sort="maturity">成熟度</button>
+            <button type="button" data-sort="strength">匹配度</button>
+          </div>
+        </div>
+        <section class="case-list" id="caseList" aria-label="匹配案例"></section>
+      </section>
+
+      <aside class="panel detail-panel">
+        <div class="panel-head">
+          <h3>场景认知</h3>
+          <span class="count-pill" id="detailCount">0</span>
+        </div>
+        <section class="detail-body" id="detailBody"></section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const sourceBase = "https://bytedance.larkoffice.com/base/P2W4bPDFyaeDFXsxm5pcSVStn7r?table=tblb9fl0OCbUOWJQ&view=vew8HZVN8A";
+
+    const cases = {
+      sunyuCulture: {
+        customer: "舜宇光学",
+        title: "闯关系统重构流程，文化渗透提升20倍",
+        maturity: "M4",
+        products: ["Aily", "Base AI"],
+        industry: "消费电子 / 光学制造",
+        link: "https://bytedance.larkoffice.com/wiki/NkYSwywfmicehfkoSDHca50tnwd",
+        summary: "用闯关系统承接文化、SOP、资质核验和培训流程，借助 Aily 与多维表格 AI 评分，把分散的宣导和确认动作变成可追踪的学习闭环。"
+      },
+      jiulongHr: {
+        customer: "玖龙纸业",
+        title: "多维表格 + AI 辅助人力资源评优管理",
+        maturity: "M3",
+        products: ["Base AI"],
+        industry: "基础材料 / 造纸",
+        link: "https://bytedance.larkoffice.com/wiki/UIlCwE0tuiXC5skPdescdCBNn9e",
+        summary: "用表单替代邮件，AI 总结材料，自动追踪进度并结构化沉淀评优素材，解决评优流程繁琐、材料分散和人工核验压力。"
+      },
+      siliconFailure: {
+        customer: "矽力杰",
+        title: "AI 辅助研发实验失效分析",
+        maturity: "M3",
+        products: ["Aily"],
+        industry: "芯片半导体",
+        link: "https://bytedance.larkoffice.com/wiki/Q9KEwfmaGif99BkSA7McIng8nld",
+        summary: "把失效分析经验和历史案例接入 Aily，缓解经验孤岛和人工查案例的问题，案例检索效率提升96.7%。"
+      },
+      transsionFeedback: {
+        customer: "传音",
+        title: "AI + 多维表格打造测试团队用户反馈工作台",
+        maturity: "M4",
+        products: ["Base AI"],
+        industry: "消费电子",
+        link: "https://bytedance.larkoffice.com/wiki/KxzNw8rhQiKBack4fMEcZtrynnc",
+        summary: "把影像研发的多渠道用户反馈汇总到工作台，用 AI 分类、归纳和流转，解决反馈整理难、状态同步慢和历史数据不可复用。"
+      },
+      goodwillTax: {
+        customer: "固德威",
+        title: "发票报销风险自动化预警方案",
+        maturity: "M3",
+        products: ["Base AI"],
+        industry: "新能源 / 财税",
+        link: "https://bytedance.larkoffice.com/wiki/MzL9w5cHFi1f4BkfXkWco1w7nQe",
+        summary: "结合 RPA 与多维表格 AI 建立发票报销风险监控，覆盖识别、预警、沟通、沉淀和合规闭环。"
+      },
+      xinchengFinance: {
+        customer: "新城集团",
+        title: "Aily 财务审核助手",
+        maturity: "M3",
+        products: ["Aily"],
+        industry: "地产建筑 / 财务",
+        link: "https://bytedance.larkoffice.com/wiki/GA2mwPHisi0b3YkEUlJcE01En4e",
+        summary: "建立财务审核规则知识库，智能体依据规则预审单据并反馈意见，已智能审单超10000+。"
+      },
+      navinfoQms: {
+        customer: "四维图新",
+        title: "SmartQMS 质量体系审核 AI 平台",
+        maturity: "M4",
+        products: ["Aily", "aPaaS"],
+        industry: "汽车产业链",
+        link: "https://bytedance.larkoffice.com/docx/IinQdWVLlolJUcxjzANcdbCrntg",
+        summary: "基于 Aily 构建质量体系审核闭环，覆盖多部门流程域审核，帮助质量管理从经验式审核转向规则化、流程化。"
+      },
+      starCharge: {
+        customer: "星星充电",
+        title: "Base 应用模式 + AI 一站式精益运营平台",
+        maturity: "M2",
+        products: ["Base AI", "Aily"],
+        industry: "能源设备 / 充电桩",
+        link: "https://bytedance.larkoffice.com/docx/VBDGdrcT1o9mwhxE8Evc6MxXndd",
+        summary: "用多维表格集成精益管理九大板块，统一入口、工作流闭环、仪表盘同步，适合理解生产运营分析和多角色协同。"
+      },
+      ruishengProject: {
+        customer: "瑞声科技",
+        title: "Aily 项目群总结",
+        maturity: "M3",
+        products: ["Aily", "aPaaS", "Meego"],
+        industry: "消费电子 / 零部件",
+        link: "https://bytedance.larkoffice.com/wiki/WxiDwTUrPiZFYUkHvtMczbw2nHh",
+        summary: "整合项目群消息、会议纪要和 Meego 任务进展，自动生成每日/每周项目总结，节省项目经理汇总时间。"
+      },
+      ecovacsFault: {
+        customer: "科沃斯",
+        title: "AI 助力生产故障工单语音提报",
+        maturity: "M3",
+        products: ["Aily", "Base AI"],
+        industry: "机械设备 / 智能硬件",
+        link: "https://bytedance.larkoffice.com/wiki/KGGDwojRMi5xUPkaPvIcBZMAnJf",
+        summary: "一线工人用语音快速提报故障，机器人辅助生成工单和分析，故障提报提速6倍，维修提速超50小时。"
+      },
+      siliconPatent: {
+        customer: "矽力杰",
+        title: "AI 助力知识产权与专利管理数字化",
+        maturity: "M3",
+        products: ["Aily", "Base AI"],
+        industry: "芯片半导体",
+        link: "https://bytedance.larkoffice.com/wiki/K8PIwnBfdiszgzkys72cxjC7nMc",
+        summary: "用多维表格 AI 提升知识产权信息录入效率，结合 Aily 问答释放 IP 部门基础查询工作。"
+      },
+      camelPatent: {
+        customer: "骆驼股份",
+        title: "AI + 专利管理平台",
+        maturity: "M3",
+        products: ["Base AI", "集成平台"],
+        industry: "汽车产业链",
+        link: "https://bytedance.larkoffice.com/docx/IPhHdVWK8oImNsxqZjicYlqonTd",
+        summary: "以多维表格、自动化和仪表盘构建专利中央数据库，实现专利全生命周期管理，效率提升73%。"
+      },
+      shuanglinQuality: {
+        customer: "双林股份",
+        title: "多维表格 AI 赋能质量检测报告效率提升97%",
+        maturity: "M3",
+        products: ["Base AI"],
+        industry: "汽车产业链",
+        link: "https://bytedance.larkoffice.com/wiki/L6IVwr4FBiMEHtkgik8cfUsOnKg",
+        summary: "AI 识图替代手写录入，单份报告从90分钟缩至5分钟，准确率从85%提升至99.5%。"
+      },
+      jiulingMaterial: {
+        customer: "九岭锂业",
+        title: "物料通智能数据管理平台",
+        maturity: "M4",
+        products: ["Base AI", "集成平台"],
+        industry: "能源化工 / 锂业",
+        link: "https://bytedance.larkoffice.com/docx/IhOFdtXJzoq3ZVxF6S5cUhdsn1b",
+        summary: "基于多维表格、AI 查重分类、自动化流程及 ERP 集成，实现物料管理标准化，节省20万成本，效率提升70%。"
+      },
+      newdazhengWorkorder: {
+        customer: "新大正",
+        title: "电子工单 + AI 预警，航空客舱清洁管理效率提升70%",
+        maturity: "M4",
+        products: ["Aily", "Base AI"],
+        industry: "服务运营 / 现场管理",
+        link: "https://bytedance.larkoffice.com/wiki/SU2GwezOhiCmTwkk8GDcBGJAnEd",
+        summary: "用多维表格构建客舱清洁电子工单，并结合 AI 图像识别安全检查，年处理工单超24000单。"
+      },
+      yadeResearch: {
+        customer: "雅迪",
+        title: "AI 辅助用户调研，智能描绘用户体验地图",
+        maturity: "M2",
+        products: ["Aily", "Base AI"],
+        industry: "机械设备 / 两轮车",
+        link: "https://bytedance.larkoffice.com/wiki/TZ5SwHm1iigVhQkh6EOc38QtnkA",
+        summary: "结合 RPA、Aily 与多维表格字段捷径，完成问卷设计和数据分析，样本量提升400%。"
+      },
+      beijingCallQc: {
+        customer: "北汽集团",
+        title: "AI 外呼质量审核提效",
+        maturity: "M3",
+        products: ["Base AI"],
+        industry: "汽车产业链",
+        link: "https://baic.feishu.cn/wiki/AwJewooQZiu73NkA3tCcaRrxnbb?from=navigation",
+        summary: "外呼审核从低覆盖人工抽检转为 AI 全量校对，30分钟完成全天700+通话审核，准确率超95%。"
+      },
+      beijingCompetitor: {
+        customer: "北汽集团",
+        title: "竞品智能分析提效",
+        maturity: "M3",
+        products: ["Base AI"],
+        industry: "汽车产业链",
+        link: "https://baic.feishu.cn/wiki/KMrawykLvipXWtkdaU9c2DeFnWd",
+        summary: "自动采集和分析竞品信息，提升数据处理时效100%，降低错漏80%，帮助市场和产品决策。"
+      },
+      greatwallRisk: {
+        customer: "长城物业",
+        title: "一线运营交付经理的风险智能管理",
+        maturity: "M3",
+        products: ["Base AI", "Aily"],
+        industry: "地产建筑 / 现场运营",
+        link: "https://bytedance.larkoffice.com/wiki/N32pwBPH1i1Dz2kuaQncyO1Jnzd?from=from_copylink",
+        summary: "通过数据接入、规则库分析、异常提醒和风险闭环，解决风险识别滞后、处置被动和协同低效。"
+      },
+      huichuanService: {
+        customer: "汇川技术",
+        title: "员工一站式服务台智能化升级",
+        maturity: "M4",
+        products: ["Aily", "Base AI"],
+        industry: "机械设备 / 自动化",
+        link: "https://bytedance.larkoffice.com/wiki/Z0qVw04pdiAyF3kb9T3chuLincf?renamingWikiNode=false",
+        summary: "AI 基于知识库直接回复员工公共咨询，自动识别用户信息并分流，后端连接业务系统支持一键提单。"
+      },
+      jifengRAndD: {
+        customer: "继峰座椅",
+        title: "多维表格 AI 助力骨架开发全链路管理",
+        maturity: "M3",
+        products: ["Base AI"],
+        industry: "汽车产业链",
+        link: "https://bytedance.larkoffice.com/wiki/Mm0jw9XH3iZJspkCVmycU2JZn1u",
+        summary: "用多维表格 AI 总结项目概览、查询信息和降低报表制作时间，报表制作效率提升超90%。"
+      },
+      tclSupplier: {
+        customer: "TCL 华星光电",
+        title: "委外供应商良率闭环管理",
+        maturity: "M3",
+        products: ["Base AI", "Aily"],
+        industry: "消费电子 / 面板",
+        link: "https://bytedance.larkoffice.com/wiki/IZIDwp84UiCI8ckeS6QcfbQFnyd",
+        summary: "通过供应商收集表、数据集成和实时良率看板，降低人工介入，预计年度降本200+万元。"
+      },
+      hesaiHiring: {
+        customer: "禾赛科技",
+        title: "一线招聘入职全流程管理工具",
+        maturity: "M4",
+        products: ["Aily", "Base AI"],
+        industry: "汽车产业链 / 激光雷达",
+        link: "https://kwh0jtf778.feishu.cn/wiki/Uvyhwe1d7iT5ttkg7INcqy5lnTc?from=from_parent_bitable",
+        summary: "用 Aily 和 Base AI 做简历解析、智能匹配、人才简报和流程保障，提升招聘效率质量。"
+      },
+      dongfengDevice: {
+        customer: "东风奕派",
+        title: "设备大师智能体",
+        maturity: "M2",
+        products: ["Aily"],
+        industry: "汽车产业链",
+        link: "https://dongfengyipai.feishu.cn/docx/WRBQd0561oSuXjxQ2CccEgZknVe",
+        summary: "学习1200+设备知识，移动端对话分析故障并拉起工单，设备问题解决时间缩短60%。"
+      },
+      dongfengRebate: {
+        customer: "东风奕派",
+        title: "供应链商折函管理 Agent",
+        maturity: "M2",
+        products: ["Base AI", "Aily"],
+        industry: "汽车产业链",
+        link: "https://dongfengyipai.feishu.cn/docx/WH7XdvEeHoWX90xwCbacMH4EnVd",
+        summary: "AI 自动分类商折函、防遗漏，并提供 7*24h 对话式数字员工，让商折进度和风险更清晰。"
+      },
+      skgVoc: {
+        customer: "SKG",
+        title: "全渠道 VOC 分析洞察平台",
+        maturity: "M3",
+        products: ["aPaaS"],
+        industry: "消费电子 / 健康设备",
+        link: "https://bytedance.larkoffice.com/wiki/MikGwawTFiPxVkke30gcIP5Cnjh",
+        summary: "借助 aPaaS 与 AI 能力管理 VOC，评论打标识别速度提升80%，决策及时性提高50%。"
+      },
+      sunyuEhs: {
+        customer: "舜宇光学",
+        title: "应用模式 + AI 打造企业安全管理新范式",
+        maturity: "M4",
+        products: ["Base AI", "Aily"],
+        industry: "消费电子 / 光学制造",
+        link: "https://bytedance.larkoffice.com/wiki/QmIowL0PUipMqskrmBAcWzPWnCx",
+        summary: "针对 EHS 隐患漏判、合规难落地和培训无标准，用 Aily 与多维表格构建安全管理系统，隐患识别秒级响应。"
+      },
+      saicCrash: {
+        customer: "上汽通用",
+        title: "碰撞试验数字化闭环",
+        maturity: "M3",
+        products: ["Base AI"],
+        industry: "汽车产业链",
+        link: "https://bytedance.larkoffice.com/docx/LlEedVlU5o42WtxbQYKcU8xknTc",
+        summary: "用多维表格应用模式管理整车碰撞试验，从试验确认到报告生成，过程提效50%，质量风险减少50%。"
+      },
+      xinbaoCompass: {
+        customer: "新宝电器",
+        title: "经营罗盘管理工具",
+        maturity: "M3",
+        products: ["Base AI"],
+        industry: "消费电子 / 小家电",
+        link: "https://bytedance.larkoffice.com/docx/MPltdvF4FoYpfSxq52KcKdZUnPe",
+        summary: "基于生产数据自动生成整体表现、分模块情况与关键问题总结报告，支撑经营看数到用数。"
+      },
+      xingangReport: {
+        customer: "新钢联",
+        title: "妙搭虾 + Aily 驱动集团汇报升级",
+        maturity: "M3",
+        products: ["妙搭", "Aily"],
+        industry: "基础材料 / 钢铁",
+        link: "https://bytedance.larkoffice.com/docx/TOYid8KJ7oH6PtxLhImc8KtTnzQ",
+        summary: "自动归集群中日/周工作动态与指标素材，结构化提炼生成集团级日汇报，实现收集、分析、成稿、提醒闭环。"
+      }
+    };
+
+    const domains = [
+      {
+        id: "rd",
+        name: "产品研发",
+        scenes: [
+          scene("rd-issue", "研发/测试问题管理", "研发和测试过程中的问题收集、归类、定位、复盘与闭环。", ["测试反馈", "试验记录", "缺陷描述", "图片/报告", "历史案例"], ["问题分类", "案例检索", "试验记录提取", "问题总结"], [
+            link("transsionFeedback", "strong", "影像研发测试反馈工作台直接对应多渠道问题归集和状态闭环。", "先看反馈如何结构化，再看 AI 字段如何服务研发协同。", "P0"),
+            link("saicCrash", "strong", "碰撞试验从确认、记录到报告生成，属于研发测试流程闭环。", "关注试验条目、协作人员和报告自动化。", "P0"),
+            link("siliconFailure", "medium", "失效分析案例适合理解研发问题定位中的经验复用。", "关注历史案例检索和专家经验沉淀。", "P1")
+          ]),
+          scene("rd-demand", "产品需求管理", "面向需求文档、客户反馈、需求评审和变更的结构化管理。", ["需求文档", "客户反馈", "评审意见", "版本记录"], ["需求查询", "需求解读", "风险识别", "变更摘要"], [
+            link("jifengRAndD", "strong", "骨架开发全链路管理覆盖项目资料、信息查询和报表汇总。", "关注研发链路数据如何统一录入和查询。", "P0"),
+            link("transsionFeedback", "medium", "用户反馈工作台可以作为需求输入和优先级判断的前置。", "关注反馈到需求的转译。", "P1"),
+            link("beijingCompetitor", "reference", "竞品分析可以补充需求洞察和产品方向判断。", "关注外部信息如何进入产品决策。", "P2")
+          ]),
+          scene("rd-project", "项目管理助手", "跨项目群、会议、任务和里程碑的进展归集与管理提醒。", ["项目群消息", "会议纪要", "WBS", "任务状态", "日报周报"], ["项目总结", "风险提醒", "进度问答", "报告生成"], [
+            link("ruishengProject", "strong", "Aily 项目群总结就是项目管理助手的标杆案例。", "关注群消息、会议纪要和 Meego 任务如何合并总结。", "P0"),
+            link("jifengRAndD", "strong", "骨架开发全链路管理强调项目概览和报表制作提效。", "关注项目数据台账与 AI 总结。", "P0"),
+            link("xingangReport", "reference", "集团汇报案例可迁移到项目周报和项目例会材料生成。", "关注素材归集到成稿提醒的闭环。", "P2")
+          ]),
+          scene("rd-change", "设计变更工艺管控", "围绕设计变更、工艺调整、评审、通知和执行确认的闭环。", ["设计变更单", "工艺文件", "评审记录", "执行确认", "影响范围"], ["变更摘要", "影响识别", "通知流转", "执行追踪"], [
+            link("saicCrash", "medium", "试验认证流程能帮助理解研发变更对验证和试验的影响。", "关注变更后如何重新确认试验和质量风险。", "P1"),
+            link("jifengRAndD", "medium", "骨架开发管理案例可作为研发工艺流程管控参考。", "关注全链路管理和统一录入。", "P1")
+          ]),
+          scene("rd-knowledge", "产品知识问答", "面向研发、测试、售后和一线人员的产品知识查询。", ["产品文档", "测试案例", "SOP", "失效案例", "FAQ"], ["知识问答", "来源引用", "案例推荐", "新人辅导"], [
+            link("siliconFailure", "strong", "失效分析通过历史案例和经验库提升查询效率。", "关注知识库质量和回答可追溯性。", "P0"),
+            link("dongfengDevice", "medium", "设备大师虽在制造现场，但知识问答模式可复用于产品知识。", "关注设备知识如何组织成可问答内容。", "P1"),
+            link("huichuanService", "reference", "员工服务台展示知识问答加提单的服务模式。", "关注问答后如何转流程。", "P2")
+          ]),
+          scene("rd-patent", "研发专利管理", "研发创新、专利信息、知识产权流程和资产沉淀管理。", ["专利台账", "发明交底", "检索记录", "年费", "流程状态"], ["信息录入", "专利查询", "摘要生成", "生命周期提醒"], [
+            link("siliconPatent", "strong", "矽力杰专利管理直接对应芯片研发型公司的 IP 管理。", "关注信息录入效率和问答减负。", "P0"),
+            link("camelPatent", "strong", "骆驼股份用中央数据库管理专利全生命周期。", "关注自动化、仪表盘和生命周期管理。", "P0")
+          ])
+        ]
+      },
+      {
+        id: "supply",
+        name: "供应链",
+        scenes: [
+          scene("supply-query", "系统信息查询", "让采购、计划、仓储、财务等角色用自然语言查供应链信息。", ["供应商台账", "采购合同", "商折函", "库存", "结算数据"], ["问答查询", "状态摘要", "风险提示", "进度追踪"], [
+            link("dongfengRebate", "strong", "商折函管理 Agent 用对话式数字员工查询和追踪进度。", "关注非结构化函件如何变成可查询流程。", "P0"),
+            link("tclSupplier", "medium", "供应商良率看板和 AI 问答可用于供应商信息查询。", "关注看板与问答结合。", "P1"),
+            link("jiulingMaterial", "medium", "物料主数据标准化是系统查询可靠性的前提。", "关注主数据治理。", "P1")
+          ]),
+          scene("supply-shortage", "缺料风险预警", "围绕需求、库存、采购、交付节点识别缺料和延误风险。", ["BOM", "库存", "采购订单", "交付计划", "供应商反馈"], ["风险预警", "异常归因", "补料建议", "提醒通知"], [
+            link("jiulingMaterial", "medium", "物料通提供主数据标准化和物料管理基础。", "关注物料标准化对缺料预警的支撑。", "P1"),
+            link("tclSupplier", "reference", "供应商良率异常可作为供给风险的一类信号。", "关注供应商维度风险。", "P2")
+          ]),
+          scene("supply-inbound", "物料智能入库", "物料识别、查重、分类、入库和主数据维护。", ["物料编码", "规格参数", "供应商", "入库单", "图片/附件"], ["查重分类", "字段提取", "编码建议", "入库校验"], [
+            link("jiulingMaterial", "strong", "物料通平台直接对应物料查重、分类、标准化和 ERP 协同。", "关注主数据规则、AI 查重和自动化流程。", "P0")
+          ]),
+          scene("supply-warehouse", "仓储物流管理", "库存、仓库、物流、签收、配送和异常处理的统一管理。", ["库存台账", "仓库记录", "配送状态", "签收", "异常反馈"], ["状态追踪", "异常提醒", "签收自动化", "数据看板"], [
+            link("jiulingMaterial", "medium", "物料通可作为仓储物流的物料基础台账。", "关注物料与仓储数据口径。", "P1"),
+            link("newdazhengWorkorder", "reference", "电子工单和现场确认流程可迁移到仓储作业闭环。", "关注工单与现场动作。", "P2")
+          ]),
+          scene("supply-vendor", "供应商管理", "供应商准入、质量、良率、交付、整改和协同管理。", ["供应商档案", "良率", "交付记录", "整改单", "收集表"], ["良率看板", "异常分析", "问答查询", "整改追踪"], [
+            link("tclSupplier", "strong", "TCL 华星委外供应商良率闭环是强匹配案例。", "关注供应商数据收集和实时看板。", "P0"),
+            link("dongfengRebate", "medium", "商折函管理与供应商协同、采购结算相关。", "关注采购成本和函件流程。", "P1")
+          ]),
+          scene("supply-otd", "OTD订单交付", "订单交付及时率、异常原因和跨部门协同跟进。", ["订单", "排产", "发货", "签收", "异常原因"], ["交付追踪", "异常归因", "催办提醒", "交付分析"], [
+            link("tclSupplier", "reference", "供应商良率闭环能补充供应端异常对交付的影响。", "关注供应商数据如何进入交付风险判断。", "P2")
+          ])
+        ]
+      },
+      {
+        id: "manufacturing",
+        name: "生产制造",
+        scenes: [
+          scene("mfg-audit", "基地稽查管理", "基地、园区、班组或现场风险稽查和整改追踪。", ["巡检表", "风险规则", "照片", "整改单", "复盘记录"], ["风险识别", "异常提醒", "整改闭环", "复盘总结"], [
+            link("greatwallRisk", "strong", "风险智能管理覆盖识别、预警、处置和复盘闭环。", "关注风险规则和闭环管理。", "P0"),
+            link("sunyuEhs", "medium", "EHS 安全管理适合迁移到基地稽查。", "关注隐患识别和合规落地。", "P1")
+          ]),
+          scene("mfg-abnormal", "产线异常跟进", "生产现场异常快速上报、分类、派单、处理和复盘。", ["异常描述", "语音", "设备状态", "工单", "处理记录"], ["语音提报", "异常分类", "工单生成", "进度追踪"], [
+            link("ecovacsFault", "strong", "生产故障工单语音提报直接匹配产线异常跟进。", "关注一线输入门槛和工单闭环。", "P0"),
+            link("starCharge", "medium", "精益运营平台可参考异常统一入口和流程闭环。", "关注多场景一页集成。", "P1")
+          ]),
+          scene("mfg-inspection", "车间智能巡检", "车间现场、设备、环境、操作规范的巡检与问题闭环。", ["巡检清单", "照片", "定位", "设备记录", "整改状态"], ["图像识别", "巡检打标", "异常提醒", "整改闭环"], [
+            link("sunyuEhs", "strong", "安全管理新范式覆盖现场隐患识别和闭环。", "关注巡检数据沉淀和秒级响应。", "P0"),
+            link("newdazhengWorkorder", "medium", "客舱清洁电子工单和图像检查可迁移为车间巡检方法。", "关注图像检查与工单动作。", "P1"),
+            link("greatwallRisk", "reference", "风险预警平台适合参考巡检风险库。", "关注规则库建设。", "P2")
+          ]),
+          scene("mfg-ehs", "EHS安环巡检", "安全、环保、合规、隐患识别和整改追踪。", ["安全制度", "巡检记录", "隐患照片", "培训记录", "整改单"], ["隐患识别", "合规问答", "整改提醒", "安全培训"], [
+            link("sunyuEhs", "strong", "舜宇 EHS 案例是该场景最强匹配。", "关注隐患识别、培训标准和整改闭环。", "P0"),
+            link("greatwallRisk", "medium", "风险管理案例补充预警和复盘机制。", "关注风险规则。", "P1")
+          ]),
+          scene("mfg-quality", "质量运营/审核", "质量体系、过程审核、缺陷分析、质检结论和整改协同。", ["质量标准", "审核记录", "缺陷数据", "整改单", "报告"], ["审核辅助", "缺陷归因", "质量总结", "整改跟踪"], [
+            link("navinfoQms", "strong", "SmartQMS 直接对应质量体系审核。", "关注审核规则和流程域覆盖。", "P0"),
+            link("shuanglinQuality", "strong", "质量检测报告识别是质量数据入口。", "关注准确率和录入效率。", "P0"),
+            link("tclSupplier", "medium", "供应商良率是质量运营的重要外部环节。", "关注质量与供应链联动。", "P1")
+          ]),
+          scene("mfg-repair", "设备维修指南", "设备故障知识、维修指导、工单联动和经验传承。", ["设备手册", "故障案例", "维修记录", "备件信息", "知识库"], ["维修问答", "故障分析", "工单拉起", "报告生成"], [
+            link("dongfengDevice", "strong", "设备大师智能体直接对应设备维修指南。", "关注知识库建设和移动端故障对话。", "P0"),
+            link("ecovacsFault", "medium", "故障工单提报补充维修闭环流程。", "关注从提报到维修动作。", "P1")
+          ]),
+          scene("mfg-analysis", "生产智能分析", "生产数据、经营数据、效率质量指标的自动分析和报告。", ["产量", "良率", "设备状态", "工时", "经营指标"], ["指标分析", "异常归因", "报告生成", "问数看板"], [
+            link("xinbaoCompass", "strong", "经营罗盘基于生产数据生成管理报告。", "关注从看数到用数。", "P0"),
+            link("starCharge", "strong", "精益运营平台适合理解多场景生产运营分析。", "关注仪表盘和流程闭环。", "P0"),
+            link("xingangReport", "reference", "集团日汇报可迁移为生产日报和经营汇报。", "关注素材归集。", "P2")
+          ]),
+          scene("mfg-vision", "视觉/质量检测", "图像、报告、检测结果的识别、录入、判定和复核。", ["检测报告", "图片", "检测项", "判定规则", "复核记录"], ["图像识别", "字段提取", "异常判定", "报告生成"], [
+            link("shuanglinQuality", "strong", "质量检测报告识别是视觉/质量检测的标杆案例。", "关注报告录入和准确率。", "P0"),
+            link("newdazhengWorkorder", "medium", "AI 图像识别安全检查可作为视觉巡检参考。", "关注图像转工单。", "P1")
+          ]),
+          scene("mfg-energy", "设备能耗管理", "设备能耗、负荷、利用率和节能策略管理。", ["能耗数据", "设备状态", "负荷", "产量", "异常记录"], ["能耗分析", "节能建议", "异常预警", "趋势报告"], [
+            link("starCharge", "strong", "精益运营平台中涉及能效和场站能源优化，适合参考。", "关注能耗数据与运营动作的联动。", "P0"),
+            link("xinbaoCompass", "reference", "经营罗盘可补充能耗指标看板的组织方式。", "关注指标口径和报告输出。", "P2")
+          ])
+        ]
+      },
+      {
+        id: "sales",
+        name: "营销销售",
+        scenes: [
+          scene("sales-store", "门店答疑助手", "门店一线围绕产品、政策、活动、陈列和服务的即时答疑。", ["产品卖点", "政策", "培训材料", "活动规则", "FAQ"], ["知识问答", "推荐话术", "学习检查", "转人工"], [
+            link("huichuanService", "reference", "员工服务台可借鉴一站式问答入口。", "关注知识库和分流。", "P2"),
+            link("sunyuCulture", "reference", "闯关系统可迁移到门店培训和知识掌握检查。", "关注学习机制。", "P2")
+          ]),
+          scene("sales-email", "合作方邮件管理", "合作方邮件、函件、附件和跟进事项识别管理。", ["邮件正文", "附件", "合同", "报价", "跟进状态"], ["信息提取", "分类归档", "待办生成", "风险提示"], [
+            link("dongfengRebate", "medium", "商折函管理可迁移到合作方函件和邮件管理。", "关注非结构化文本进入流程。", "P1")
+          ]),
+          scene("sales-askdata", "销售智能问数", "销售人员或管理者用自然语言查询销售、线索、渠道和回款数据。", ["线索", "商机", "订单", "回款", "渠道数据"], ["问数", "指标解释", "趋势分析", "异常提醒"], [
+            link("beijingCompetitor", "medium", "竞品分析案例适合理解销售和市场数据智能分析。", "关注信息采集和决策输出。", "P1"),
+            link("xinbaoCompass", "reference", "经营罗盘可迁移为销售管理看板。", "关注指标口径。", "P2")
+          ]),
+          scene("sales-contract", "营销合同解析", "合同、报价、商折、合作条款的提取、校验和流转。", ["合同", "报价单", "商折函", "附件", "审批记录"], ["条款提取", "风险校验", "自动分类", "审批辅助"], [
+            link("dongfengRebate", "strong", "商折函管理与合同/条款解析高度相关。", "关注函件分类和进度问答。", "P0"),
+            link("xinchengFinance", "reference", "财务审核助手可借鉴规则库审查模式。", "关注规则库。", "P2")
+          ]),
+          scene("sales-copy", "爆款文案创作", "营销内容、脚本、种草文案、短视频分镜和素材生成。", ["产品卖点", "平台规则", "素材", "竞品内容", "用户画像"], ["文案生成", "分镜生成", "违禁识别", "效果复盘"], [
+            link("beijingCompetitor", "reference", "竞品分析可作为文案和市场内容输入。", "关注素材来源。", "P2")
+          ]),
+          scene("sales-flow", "销售流程助手", "线索、商机、跟进、报价、成交和回款的过程提醒。", ["线索", "客户记录", "跟进日志", "订单", "回款"], ["进度提醒", "跟进建议", "摘要生成", "风险识别"], [
+            link("yadeResearch", "reference", "用户调研可作为销售流程前端洞察输入。", "关注调研到线索转化。", "P2")
+          ]),
+          scene("sales-prohibited", "电商违禁词识别", "电商标题、详情、直播话术、营销内容的合规审核。", ["商品文案", "平台规则", "历史违规", "审核记录"], ["违禁词识别", "风险提示", "改写建议", "审核记录"], [
+            link("goodwillTax", "reference", "税务风险识别可借鉴规则库和风险预警思路。", "关注规则维护和自动预警。", "P2")
+          ]),
+          scene("sales-market", "市场动态洞察", "市场、竞品、用户趋势和行业信息的收集分析。", ["竞品信息", "渠道反馈", "VOC", "行业报告", "公开信息"], ["趋势摘要", "竞品分析", "风险机会", "报告生成"], [
+            link("beijingCompetitor", "strong", "北汽竞品智能分析直接匹配市场动态洞察。", "关注采集、分析和决策提效。", "P0"),
+            link("skgVoc", "medium", "VOC 平台补充用户侧市场反馈。", "关注用户声音到洞察。", "P1")
+          ]),
+          scene("sales-channel", "渠道拓展管理", "渠道线索、招商、经销商、门店和合作方拓展过程管理。", ["渠道线索", "招商进度", "经销商资料", "拜访记录"], ["线索评分", "进度追踪", "资料摘要", "跟进提醒"], [
+            link("yadeResearch", "reference", "用户调研有助于理解渠道拓展前的市场和用户洞察。", "关注调研数据如何变成拓展依据。", "P2")
+          ])
+        ]
+      },
+      {
+        id: "service",
+        name: "售后服务",
+        scenes: [
+          scene("service-qa", "智能客服问答", "面向客户、门店、服务人员的知识问答和问题分流。", ["知识库", "产品手册", "服务政策", "历史问答", "客户问题"], ["智能问答", "来源引用", "转人工", "提单"], [
+            link("huichuanService", "medium", "员工服务台展示智能问答和提单联动，可迁移到售后。", "关注问答到工单。", "P1"),
+            link("dongfengDevice", "reference", "设备问答模式可迁移到售后技术支持。", "关注知识组织。", "P2")
+          ]),
+          scene("service-ticket-qc", "客服工单质检", "对客服会话、外呼、工单和处理质量做全量审核。", ["通话记录", "工单", "服务标准", "质检规则"], ["全量质检", "风险识别", "质检报告", "改进建议"], [
+            link("beijingCallQc", "strong", "北汽外呼质量审核直接对应工单/通话质检。", "关注全量审核和准确率。", "P0"),
+            link("navinfoQms", "reference", "质量体系审核可借鉴规则化审核方法。", "关注审核规则设计。", "P2")
+          ]),
+          scene("service-voc-translate", "多语言VOC翻译", "海外客户声音、评论、工单和反馈的翻译与归类。", ["评论", "客服会话", "工单", "语种", "标签"], ["翻译", "分类", "摘要", "风险标记"], [
+            link("skgVoc", "medium", "VOC 平台可扩展多语言评论打标和洞察。", "关注数据处理链路。", "P1")
+          ]),
+          scene("service-voc", "VOC舆情管理", "客户声音归集、分类、风险识别、舆情响应和产品反馈。", ["评论", "投诉", "社媒", "工单", "渠道反馈"], ["打标分类", "舆情预警", "根因分析", "洞察报告"], [
+            link("skgVoc", "strong", "SKG VOC 平台是强匹配案例。", "关注评论打标和响应效率。", "P0"),
+            link("yadeResearch", "medium", "用户调研案例补充主动调研和体验地图。", "关注调研方法。", "P1")
+          ]),
+          scene("service-user-research", "用户分析调研", "用户体验、满意度、需求和调研数据分析。", ["问卷", "访谈", "样本", "用户反馈", "行为数据"], ["问卷生成", "样本分析", "用户画像", "体验地图"], [
+            link("yadeResearch", "strong", "雅迪用户调研直接匹配用户分析调研。", "关注问卷设计和数据分析效率。", "P0"),
+            link("skgVoc", "medium", "VOC 平台补充被动反馈分析。", "关注 VOC 与调研结合。", "P1")
+          ]),
+          scene("service-crm", "客户关系维护", "客户信息、服务历史、反馈、回访和关系经营。", ["客户档案", "服务记录", "回访", "投诉", "商机"], ["客户摘要", "关系提醒", "风险提示", "服务建议"], [
+            link("huichuanService", "reference", "一站式服务台可参考服务入口和后端系统连接。", "关注统一入口。", "P2"),
+            link("skgVoc", "reference", "VOC 帮助理解客户关系中的声音和风险。", "关注客户反馈信号。", "P2")
+          ])
+        ]
+      },
+      {
+        id: "general",
+        name: "通用场景",
+        scenes: [
+          scene("hr-onboarding", "新人入职导师", "新人入职、岗位学习、制度理解和上岗准备。", ["入职清单", "岗位手册", "培训材料", "SOP", "FAQ"], ["入职问答", "学习路径", "资料总结", "任务提醒"], [
+            link("hesaiHiring", "strong", "招聘入职全流程管理工具直接覆盖入职前后流程保障。", "关注简历到入职的流程保障。", "P0"),
+            link("sunyuCulture", "medium", "闯关系统适合新人岗位学习和上岗资质验证。", "关注学习和考核机制。", "P1")
+          ]),
+          scene("hr-service", "员工服务助理", "员工制度、行政、人事、IT、财务等公共服务入口。", ["制度文档", "FAQ", "员工身份", "流程单", "服务台"], ["问答", "分流", "提单", "状态查询"], [
+            link("huichuanService", "strong", "汇川员工一站式服务台是该场景标杆。", "关注身份识别、标签分流和提单。", "P0"),
+            link("xinchengFinance", "reference", "财务审核助手可补充财务服务入口。", "关注规则库。", "P2")
+          ]),
+          scene("hr-travel", "AI智能差旅", "差旅政策问答、申请、报销和异常提醒。", ["差旅制度", "申请单", "发票", "报销规则", "行程"], ["政策问答", "单据识别", "风险提醒", "审批辅助"], [
+            link("goodwillTax", "medium", "发票报销风险预警与差旅报销有较强方法复用。", "关注发票和合规规则。", "P1")
+          ]),
+          scene("hr-culture", "企业文化运营", "文化宣导、活动运营、学习互动和员工参与。", ["文化资料", "活动内容", "题库", "员工参与数据"], ["内容生成", "关卡设计", "评分", "参与分析"], [
+            link("sunyuCulture", "strong", "舜宇闯关系统直接对应企业文化运营和流程学习。", "关注游戏化入口和 AI 评分。", "P0")
+          ]),
+          scene("hr-training", "培训资料学习", "培训资料生成、学习、答疑、考试和效果追踪。", ["课程资料", "SOP", "题库", "学习记录", "考试结果"], ["资料总结", "题目生成", "问答", "评分"], [
+            link("sunyuCulture", "strong", "闯关系统把培训、SOP 和资质核验结合。", "关注从资料到关卡到评分的链路。", "P0"),
+            link("dongfengDevice", "medium", "设备知识库帮助新员工缩短培训周期。", "关注知识问答对培训的作用。", "P1")
+          ]),
+          scene("hr-recruit", "招聘人才匹配", "招聘需求、简历筛选、候选人匹配和入职流程管理。", ["岗位需求", "简历", "面试反馈", "候选人状态"], ["简历解析", "智能匹配", "人才简报", "流程提醒"], [
+            link("hesaiHiring", "strong", "禾赛招聘入职工具直接匹配招聘人才匹配。", "关注简历解析和穿透式管理。", "P0")
+          ]),
+          scene("ops-approval", "AI辅助审批", "材料审核、规则校验、流转、意见生成和风险提示。", ["审批单", "附件", "规则库", "历史记录", "组织信息"], ["预审", "风险提示", "意见生成", "流转提醒"], [
+            link("jiulongHr", "strong", "评优流程中的材料核验和匿名评审适合审批学习。", "关注流程自动化和公平性。", "P0"),
+            link("xinchengFinance", "strong", "财务审核助手用规则库预审面单。", "关注规则知识库和审单意见。", "P0")
+          ]),
+          scene("ops-meeting-qc", "AI会议质检", "会议质量、纪要、待办、决策和执行追踪。", ["会议纪要", "发言记录", "待办", "项目任务"], ["纪要总结", "待办提取", "质量检查", "执行追踪"], [
+            link("ruishengProject", "medium", "项目群总结包含会议纪要和待办进展信息。", "关注会议内容如何进入项目洞察。", "P1")
+          ]),
+          scene("ops-compass", "经营数据罗盘", "经营指标、生产指标、管理报表和自动分析。", ["经营指标", "生产数据", "财务数据", "项目数据"], ["问数", "指标分析", "报告生成", "异常提示"], [
+            link("xinbaoCompass", "strong", "新宝经营罗盘是该场景强匹配。", "关注从数据中台到 AI 报告。", "P0"),
+            link("starCharge", "medium", "精益运营平台补充多场景经营仪表盘。", "关注仪表盘和流程闭环。", "P1")
+          ]),
+          scene("ops-report", "工作汇报总结/质检", "日周月报、群汇总、指标素材和管理汇报质量。", ["群消息", "日报周报", "指标素材", "项目进度"], ["素材归集", "摘要生成", "报告成稿", "提醒"], [
+            link("xingangReport", "strong", "新钢联自动生成集团日汇报，强匹配工作汇报总结。", "关注素材归集到成稿。", "P0"),
+            link("ruishengProject", "medium", "项目群总结可迁移为项目汇报总结。", "关注项目管理维度。", "P1")
+          ]),
+          scene("ops-strategy", "AI战略解码", "战略目标拆解、指标对齐、行动计划和进展追踪。", ["战略目标", "KPI", "部门计划", "进度记录"], ["目标拆解", "行动建议", "进展总结", "风险提醒"], [
+            link("xinbaoCompass", "reference", "经营罗盘可作为战略指标追踪的底座参考。", "关注指标体系。", "P2"),
+            link("xingangReport", "reference", "集团汇报有助于战略进展的周期性同步。", "关注汇报机制。", "P2")
+          ]),
+          scene("ops-it", "IT运维响应", "IT 问答、报障、派单、升级和服务质量管理。", ["IT 知识库", "报障单", "服务台", "设备信息", "SLA"], ["问答", "故障分类", "提单", "升级"], [
+            link("huichuanService", "medium", "员工服务台可覆盖 IT 运维入口和提单。", "关注公共服务分流。", "P1"),
+            link("dongfengDevice", "reference", "设备故障问答提供故障诊断思路。", "关注诊断对话。", "P2")
+          ]),
+          scene("finance-audit", "财务审核助手", "财务单据、预算、报销、付款和规则审核。", ["财务制度", "审批单", "发票", "凭证", "预算"], ["规则预审", "风险提示", "意见反馈", "自动提单"], [
+            link("xinchengFinance", "strong", "新城 Aily 财务审核助手是强匹配案例。", "关注财务规则知识库和预审意见。", "P0"),
+            link("goodwillTax", "medium", "发票风险预警补充票据审核。", "关注税务和发票规则。", "P1")
+          ]),
+          scene("finance-taxcalc", "财税自动测算", "税务、报销、发票、补贴和财务规则测算。", ["发票", "税务规则", "报销单", "业务数据"], ["风险识别", "测算", "预警", "合规报告"], [
+            link("goodwillTax", "strong", "发票报销风险自动化预警直接对应财税测算和风险判断。", "关注 RPA 与 AI 结合。", "P0")
+          ]),
+          scene("finance-legal", "法务/税务助手", "合同、税务、法务规则问答和风险识别。", ["合同", "规则库", "税务政策", "审批记录"], ["规则问答", "条款识别", "风险提示", "意见生成"], [
+            link("goodwillTax", "strong", "税务风险方案直接匹配税务助手。", "关注规则库和风险闭环。", "P0"),
+            link("dongfengRebate", "medium", "商折函涉及采购、财务结算和税务合规。", "关注函件管理中的合规风险。", "P1")
+          ])
+        ]
+      }
+    ];
+
+    function scene(id, name, problem, data, ai, matches) {
+      return { id, name, problem, data, ai, matches };
+    }
+
+    function link(caseId, strength, reason, focus, priority) {
+      return { caseId, strength, reason, focus, priority };
+    }
+
+    const allScenes = domains.flatMap(domain => domain.scenes.map(item => ({ ...item, domain: domain.name, domainId: domain.id })));
+    const allProducts = [...new Set(Object.values(cases).flatMap(item => item.products))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+    const strengthLabel = { strong: "强匹配", medium: "中匹配", reference: "延展参考" };
+    const strengthRank = { strong: 3, medium: 2, reference: 1 };
+    const maturityRank = { M4: 4, M3: 3, M2: 2, M1: 1 };
+    const priorityRank = { P0: 3, P1: 2, P2: 1 };
+    const state = {
+      activeSceneId: location.hash ? location.hash.replace("#", "") : "rd-issue",
+      sort: "priority",
+      filters: { q: "", domain: "", maturity: "", product: "", strength: "", onlyMatched: false }
+    };
+
+    const els = {
+      categoryList: document.getElementById("categoryList"),
+      caseList: document.getElementById("caseList"),
+      detailBody: document.getElementById("detailBody"),
+      activeSceneName: document.getElementById("activeSceneName"),
+      activeSceneMeta: document.getElementById("activeSceneMeta"),
+      sceneQuickFacts: document.getElementById("sceneQuickFacts"),
+      searchInput: document.getElementById("searchInput"),
+      domainFilter: document.getElementById("domainFilter"),
+      maturityFilter: document.getElementById("maturityFilter"),
+      productFilter: document.getElementById("productFilter"),
+      strengthFilter: document.getElementById("strengthFilter"),
+      onlyMatched: document.getElementById("onlyMatched"),
+      sceneTotal: document.getElementById("sceneTotal"),
+      statScenes: document.getElementById("statScenes"),
+      statMatched: document.getElementById("statMatched"),
+      statCases: document.getElementById("statCases"),
+      statStrong: document.getElementById("statStrong"),
+      detailCount: document.getElementById("detailCount"),
+      copyStateBtn: document.getElementById("copyStateBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    function initFilters() {
+      domains.forEach(domain => {
+        const option = document.createElement("option");
+        option.value = domain.name;
+        option.textContent = domain.name;
+        els.domainFilter.appendChild(option);
+      });
+      allProducts.forEach(product => {
+        const option = document.createElement("option");
+        option.value = product;
+        option.textContent = product;
+        els.productFilter.appendChild(option);
+      });
+    }
+
+    function caseText(match) {
+      const c = cases[match.caseId];
+      if (!c) return "";
+      return [
+        c.customer, c.title, c.maturity, c.industry, c.summary,
+        c.products.join(" "), match.reason, match.focus, match.priority
+      ].join(" ");
+    }
+
+    function sceneMatchesFilter(sceneItem) {
+      const q = state.filters.q.trim().toLowerCase();
+      const matches = getFilteredMatches(sceneItem, false);
+      const text = [
+        sceneItem.name, sceneItem.domain, sceneItem.problem,
+        sceneItem.data.join(" "), sceneItem.ai.join(" "),
+        ...sceneItem.matches.map(caseText)
+      ].join(" ").toLowerCase();
+
+      if (state.filters.domain && sceneItem.domain !== state.filters.domain) return false;
+      if (state.filters.onlyMatched && sceneItem.matches.length === 0) return false;
+      if (q && !text.includes(q)) return false;
+      if (state.filters.maturity || state.filters.product || state.filters.strength) {
+        return matches.length > 0;
+      }
+      return true;
+    }
+
+    function getFilteredMatches(sceneItem, includeQuery = true) {
+      const q = includeQuery ? state.filters.q.trim().toLowerCase() : "";
+      return sceneItem.matches.filter(match => {
+        const c = cases[match.caseId];
+        if (!c) return false;
+        if (state.filters.maturity && c.maturity !== state.filters.maturity) return false;
+        if (state.filters.product && !c.products.includes(state.filters.product)) return false;
+        if (state.filters.strength && match.strength !== state.filters.strength) return false;
+        if (q && !caseText(match).toLowerCase().includes(q) && !sceneItem.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function sortMatches(matches) {
+      return [...matches].sort((a, b) => {
+        const ca = cases[a.caseId];
+        const cb = cases[b.caseId];
+        if (state.sort === "maturity") {
+          return (maturityRank[cb.maturity] || 0) - (maturityRank[ca.maturity] || 0)
+            || (priorityRank[b.priority] || 0) - (priorityRank[a.priority] || 0);
+        }
+        if (state.sort === "strength") {
+          return (strengthRank[b.strength] || 0) - (strengthRank[a.strength] || 0)
+            || (priorityRank[b.priority] || 0) - (priorityRank[a.priority] || 0);
+        }
+        return (priorityRank[b.priority] || 0) - (priorityRank[a.priority] || 0)
+          || (strengthRank[b.strength] || 0) - (strengthRank[a.strength] || 0);
+      });
+    }
+
+    function renderStats() {
+      const matchedScenes = allScenes.filter(item => item.matches.length > 0).length;
+      const uniqueCaseIds = new Set(allScenes.flatMap(item => item.matches.map(match => match.caseId)));
+      const strongCount = allScenes.flatMap(item => item.matches).filter(match => match.strength === "strong").length;
+      els.sceneTotal.textContent = allScenes.length;
+      els.statScenes.textContent = allScenes.length;
+      els.statMatched.textContent = matchedScenes;
+      els.statCases.textContent = uniqueCaseIds.size;
+      els.statStrong.textContent = strongCount;
+    }
+
+    function renderScenes() {
+      const visibleDomains = domains
+        .map(domain => ({
+          ...domain,
+          scenes: domain.scenes.map(sceneItem => ({ ...sceneItem, domain: domain.name, domainId: domain.id })).filter(sceneMatchesFilter)
+        }))
+        .filter(domain => domain.scenes.length > 0);
+
+      els.categoryList.innerHTML = "";
+      visibleDomains.forEach(domain => {
+        const wrapper = document.createElement("section");
+        wrapper.className = "category";
+        wrapper.innerHTML = `
+          <div class="category-title">
+            <span>${escapeHtml(domain.name)}</span>
+            <small>${domain.scenes.length} 个</small>
+          </div>
+          <div class="scene-grid"></div>
+        `;
+        const grid = wrapper.querySelector(".scene-grid");
+        domain.scenes.forEach(sceneItem => {
+          const count = getFilteredMatches(sceneItem).length;
+          const hot = sceneItem.matches.some(match => match.strength === "strong");
+          const has = sceneItem.matches.length > 0;
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `scene-btn ${sceneItem.id === state.activeSceneId ? "active" : ""}`;
+          button.dataset.sceneId = sceneItem.id;
+          button.innerHTML = `
+            <span class="name">${escapeHtml(sceneItem.name)}</span>
+            <span class="meta">
+              <span class="match-dot ${hot ? "hot" : has ? "mid" : "empty"}"></span>
+              <span class="count-pill">${count}</span>
+            </span>
+          `;
+          grid.appendChild(button);
+        });
+        els.categoryList.appendChild(wrapper);
+      });
+
+      if (!visibleDomains.length) {
+        els.categoryList.innerHTML = `<div class="empty-state"><div><b>没有符合条件的场景</b><span>调整搜索或筛选条件。</span></div></div>`;
+      }
+    }
+
+    function renderActiveScene() {
+      let active = allScenes.find(item => item.id === state.activeSceneId);
+      if (!active || !sceneMatchesFilter(active)) {
+        active = allScenes.find(sceneMatchesFilter) || allScenes[0];
+        state.activeSceneId = active.id;
+      }
+
+      const matches = sortMatches(getFilteredMatches(active));
+      els.activeSceneName.textContent = active.name;
+      els.activeSceneMeta.textContent = `${active.domain} · ${active.matches.length ? `${active.matches.length} 条匹配关系` : "暂无弹药库案例"} · ${active.problem}`;
+      const dataText = active.data.slice(0, 3).join("、");
+      const actionText = active.ai.slice(0, 3).join("、");
+      els.sceneQuickFacts.innerHTML = `
+        <div class="brief-row"><b>典型数据</b><span>${escapeHtml(dataText || "待补充")}</span></div>
+        <div class="brief-row"><b>AI 切入点</b><span>${escapeHtml(actionText || "待补充")}</span></div>
+      `;
+      els.detailCount.textContent = active.matches.length;
+      location.hash = active.id;
+
+      els.caseList.innerHTML = "";
+      if (!matches.length) {
+        els.caseList.innerHTML = `
+          <div class="empty-state">
+            <div>
+              <b>待补充案例</b>
+              <span>这个白板小场景在当前匹配表中还没有明确案例。后续可回到生态 AI 弹药库继续补充。</span>
+            </div>
+          </div>
+        `;
+      } else {
+        matches.forEach(match => els.caseList.appendChild(createCaseCard(match)));
+      }
+
+      renderDetail(active, matches);
+    }
+
+    function createCaseCard(match) {
+      const c = cases[match.caseId];
+      const card = document.createElement("article");
+      card.className = `case-card ${match.strength}`;
+      const products = c.products.map(item => `<span class="tag">${escapeHtml(item)}</span>`).join("");
+      card.innerHTML = `
+        <div class="case-top">
+          <div>
+            <h3 class="case-title">${escapeHtml(c.title)}</h3>
+            <div class="case-customer">${escapeHtml(c.customer)} · ${escapeHtml(c.industry)}</div>
+          </div>
+          <span class="badge ${match.strength}">${strengthLabel[match.strength]}</span>
+        </div>
+        <div class="reason-box">
+          <b>匹配原因</b>
+          <p>${escapeHtml(match.reason)}</p>
+        </div>
+        <div class="case-footer">
+          <div class="tags">
+            <span class="tag">${escapeHtml(c.maturity || "待确认")}</span>
+            ${products}
+          </div>
+          <div class="case-actions">
+            <a class="open-link" href="${c.link}" target="_blank" rel="noreferrer">打开案例</a>
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    function renderDetail(active, matches) {
+      const products = [...new Set(active.matches.flatMap(match => (cases[match.caseId] || {}).products || []))];
+      const learning = matches.slice(0, 3);
+      els.detailBody.innerHTML = `
+        <div class="scene-title">
+          <h2>${escapeHtml(active.name)}</h2>
+          <p>${escapeHtml(active.problem)}</p>
+        </div>
+        <section class="detail-block">
+          <h3>典型数据</h3>
+          <ul>${active.data.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+        </section>
+        <section class="detail-block">
+          <h3>AI 动作</h3>
+          <ul>${active.ai.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+        </section>
+        <section class="detail-block">
+          <h3>产品能力</h3>
+          <div class="tags">
+            ${(products.length ? products : ["待补充"]).map(item => `<span class="tag">${escapeHtml(item)}</span>`).join("")}
+          </div>
+        </section>
+        <section class="detail-block">
+          <h3>学习顺序</h3>
+          <div class="learning-path">
+            ${learning.length ? learning.map((match, index) => {
+              const c = cases[match.caseId];
+              return `<div class="step"><span class="step-num">${index + 1}</span><div><b>${escapeHtml(c.customer)}</b>：${escapeHtml(match.focus)}</div></div>`;
+            }).join("") : `<p>先标记为待补充，从同业务域的强匹配场景借鉴方法。</p>`}
+          </div>
+        </section>
+        <section class="detail-block">
+          <h3>覆盖情况</h3>
+          <table class="coverage-table">
+            <thead><tr><th>强度</th><th>数量</th><th>案例</th></tr></thead>
+            <tbody>
+              ${["strong", "medium", "reference"].map(level => {
+                const items = active.matches.filter(match => match.strength === level).map(match => cases[match.caseId].customer);
+                return `<tr><td>${strengthLabel[level]}</td><td>${items.length}</td><td>${items.length ? escapeHtml([...new Set(items)].join("、")) : "待补充"}</td></tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </section>
+      `;
+    }
+
+    function bindEvents() {
+      els.categoryList.addEventListener("click", event => {
+        const button = event.target.closest(".scene-btn");
+        if (!button) return;
+        state.activeSceneId = button.dataset.sceneId;
+        render();
+      });
+
+      els.searchInput.addEventListener("input", event => {
+        state.filters.q = event.target.value;
+        render();
+      });
+
+      els.domainFilter.addEventListener("change", event => {
+        state.filters.domain = event.target.value;
+        render();
+      });
+
+      els.maturityFilter.addEventListener("change", event => {
+        state.filters.maturity = event.target.value;
+        render();
+      });
+
+      els.productFilter.addEventListener("change", event => {
+        state.filters.product = event.target.value;
+        render();
+      });
+
+      els.strengthFilter.addEventListener("change", event => {
+        state.filters.strength = event.target.value;
+        render();
+      });
+
+      els.onlyMatched.addEventListener("change", event => {
+        state.filters.strength = event.target.checked ? "strong" : "";
+        els.strengthFilter.value = state.filters.strength;
+        render();
+      });
+
+      document.querySelectorAll(".segment button").forEach(button => {
+        button.addEventListener("click", () => {
+          state.sort = button.dataset.sort;
+          document.querySelectorAll(".segment button").forEach(item => item.classList.toggle("active", item === button));
+          renderActiveScene();
+        });
+      });
+
+      els.copyStateBtn.addEventListener("click", async () => {
+        const active = allScenes.find(item => item.id === state.activeSceneId);
+        const text = `${active.domain} / ${active.name}\n${location.href}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("已复制当前场景链接。");
+        } catch (error) {
+          showToast(text);
+        }
+      });
+
+      window.addEventListener("hashchange", () => {
+        const next = location.hash.replace("#", "");
+        if (next && allScenes.some(item => item.id === next)) {
+          state.activeSceneId = next;
+          render();
+        }
+      });
+    }
+
+    function render() {
+      renderStats();
+      renderScenes();
+      renderActiveScene();
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => els.toast.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    initFilters();
+    bindEvents();
+    render();
+  </script>
+</body>
+</html>

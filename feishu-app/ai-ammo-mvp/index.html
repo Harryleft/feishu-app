@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>生态AI弹药库</title>
+  <style>
+    :root {
+      --bg: #f6f3ea;
+      --paper: #fffdfa;
+      --ink: #17191f;
+      --muted: #6b6f78;
+      --line: #d8d5cb;
+      --line-strong: #b8b3a6;
+      --green: #1e6f5c;
+      --blue: #225a9b;
+      --red: #a44435;
+      --gold: #b87a18;
+      --cyan: #1c7580;
+      --shadow: 0 18px 50px rgba(22, 26, 31, .11);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(34, 90, 155, .07) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(30, 111, 92, .07) 1px, transparent 1px),
+        var(--bg);
+      background-size: 32px 32px;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 253, 250, .94);
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar-inner {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) minmax(260px, 520px);
+      gap: 20px;
+      align-items: center;
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 18px 22px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .kicker {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--red);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.16;
+      font-family: "Microsoft JhengHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    }
+
+    .source {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .searchbox {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(22, 26, 31, .06);
+    }
+
+    .searchbox input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+
+    .clear-btn {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 6px;
+      color: var(--muted);
+      width: 38px;
+      height: 38px;
+    }
+
+    .clear-btn:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 18px;
+      width: min(1500px, 100%);
+      margin: 0 auto;
+      padding: 18px 22px 26px;
+    }
+
+    .filters {
+      position: sticky;
+      top: 104px;
+      align-self: start;
+      display: grid;
+      gap: 14px;
+      max-height: calc(100vh - 124px);
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 250, .94);
+      box-shadow: 0 10px 28px rgba(22, 26, 31, .06);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .ghost-btn {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      font-size: 13px;
+      padding: 5px 0;
+    }
+
+    .filter-body {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    select {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 38px;
+      padding: 0 10px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .content {
+      min-width: 0;
+      display: grid;
+      gap: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 250, .94);
+    }
+
+    .result-count {
+      font-weight: 800;
+    }
+
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 26px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .sort-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .sort-row select {
+      width: 160px;
+    }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .case-card {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      min-height: 242px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(22, 26, 31, .06);
+    }
+
+    .case-card:hover {
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow);
+      transform: translateY(-1px);
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+
+    .case-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .client {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .rating {
+      display: inline-flex;
+      gap: 2px;
+      color: var(--gold);
+      white-space: nowrap;
+      font-size: 16px;
+    }
+
+    .summary {
+      margin: 0;
+      color: #353942;
+      line-height: 1.65;
+      font-size: 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f1f3f0;
+      color: #34383f;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .tag.maturity { background: rgba(34, 90, 155, .13); color: var(--blue); }
+    .tag.domain { background: rgba(30, 111, 92, .13); color: var(--green); }
+    .tag.permission { background: rgba(164, 68, 53, .12); color: var(--red); }
+    .tag.product { background: rgba(28, 117, 128, .12); color: var(--cyan); }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .text-muted {
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .primary-btn {
+      border: 1px solid #173d6d;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #fff;
+      min-height: 36px;
+      padding: 0 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .primary-btn:hover {
+      background: #174a82;
+    }
+
+    .empty {
+      display: none;
+      padding: 46px 20px;
+      text-align: center;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 250, .75);
+      color: var(--muted);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      background: rgba(18, 19, 24, .35);
+      z-index: 40;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 50;
+      width: min(720px, 100vw);
+      height: 100vh;
+      overflow: auto;
+      transform: translateX(100%);
+      transition: transform .2s ease;
+      background: var(--paper);
+      border-left: 1px solid var(--line-strong);
+      box-shadow: -24px 0 70px rgba(22, 26, 31, .18);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: start;
+      padding: 22px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 253, 250, .96);
+      backdrop-filter: blur(14px);
+    }
+
+    .drawer h2 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.24;
+      overflow-wrap: anywhere;
+    }
+
+    .close-btn {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 20px;
+    }
+
+    .drawer-body {
+      display: grid;
+      gap: 16px;
+      padding: 20px 22px 30px;
+    }
+
+    .detail-section {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 16px;
+    }
+
+    .detail-section h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+
+    .detail-section p {
+      margin: 0;
+      color: #333841;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kv {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 11px;
+      background: #fff;
+    }
+
+    .kv span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .kv strong {
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 6px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 800;
+      text-decoration: none;
+      width: fit-content;
+    }
+
+    .link-btn:hover {
+      background: #185a4b;
+    }
+
+    @media (max-width: 1100px) {
+      .topbar-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        position: static;
+        max-height: none;
+      }
+
+      .filter-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar-inner,
+      .workspace {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .filter-body,
+      .case-grid,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .sort-row {
+        justify-content: space-between;
+      }
+
+      .sort-row select {
+        width: 190px;
+      }
+    }
+
+    :root {
+      --bg: #eef0ed;
+      --paper: #fbfaf6;
+      --ink: #15171c;
+      --muted: #69707a;
+      --line: #d9ddd4;
+      --line-strong: #aeb7aa;
+      --green: #17624f;
+      --blue: #245f9f;
+      --red: #a34b38;
+      --gold: #a46f12;
+      --cyan: #1f7785;
+      --shadow: 0 16px 34px rgba(23, 30, 31, .10);
+      --radius: 8px;
+    }
+
+    body {
+      background:
+        linear-gradient(90deg, rgba(21, 23, 28, .035) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(21, 23, 28, .035) 1px, transparent 1px),
+        radial-gradient(circle at 0% 0%, rgba(23, 98, 79, .12), transparent 26%),
+        var(--bg);
+      background-size: 28px 28px, 28px 28px, auto, auto;
+    }
+
+    .topbar {
+      border-bottom: 0;
+      background: #15171c;
+      color: #fff;
+      box-shadow: 0 14px 36px rgba(21, 23, 28, .18);
+    }
+
+    .topbar-inner {
+      grid-template-columns: minmax(260px, 1fr) minmax(320px, 560px);
+      max-width: 1600px;
+      padding: 16px 24px;
+    }
+
+    .brand {
+      border-left: 4px solid #5fc19f;
+      padding-left: 14px;
+    }
+
+    h1 {
+      color: #fff;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .source {
+      color: rgba(255, 255, 255, .68);
+      font-size: 13px;
+    }
+
+    .searchbox {
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(255, 255, 255, .09);
+      box-shadow: none;
+    }
+
+    .searchbox input {
+      color: #fff;
+    }
+
+    .searchbox input::placeholder {
+      color: rgba(255, 255, 255, .58);
+    }
+
+    .clear-btn {
+      border-color: rgba(255, 255, 255, .22);
+      background: rgba(255, 255, 255, .08);
+      color: rgba(255, 255, 255, .72);
+    }
+
+    .clear-btn:hover {
+      border-color: rgba(255, 255, 255, .5);
+      color: #fff;
+    }
+
+    .workspace {
+      grid-template-columns: 300px minmax(0, 1fr);
+      max-width: 1600px;
+      gap: 20px;
+      padding: 22px 24px 32px;
+    }
+
+    .filters {
+      top: 92px;
+      gap: 12px;
+      max-height: calc(100vh - 112px);
+    }
+
+    .panel,
+    .toolbar,
+    .case-card,
+    .detail-section,
+    .kv {
+      background: rgba(251, 250, 246, .96);
+      border-color: var(--line);
+      box-shadow: 0 8px 22px rgba(23, 30, 31, .055);
+    }
+
+    .panel {
+      overflow: hidden;
+    }
+
+    .panel-header {
+      background: #f4f2eb;
+      padding: 13px 15px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      letter-spacing: .08em;
+    }
+
+    .ghost-btn {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .filter-body {
+      gap: 13px;
+      padding: 15px;
+    }
+
+    label {
+      color: #555d67;
+      font-size: 12px;
+      gap: 7px;
+    }
+
+    select {
+      min-height: 40px;
+      border-color: #c5cbbf;
+      background: #fff;
+      font-weight: 700;
+    }
+
+    .stat {
+      background: #fff;
+      border-color: #e0e2dc;
+    }
+
+    .stat strong {
+      color: #11161b;
+      font-size: 26px;
+    }
+
+    .toolbar {
+      padding: 14px 16px;
+      border-left: 4px solid var(--green);
+    }
+
+    .result-count {
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .active-filters {
+      color: #626a73;
+    }
+
+    .chip {
+      background: #eef4ef;
+      border-color: #cbd8cf;
+      color: #1d584b;
+      font-weight: 700;
+    }
+
+    .case-grid {
+      gap: 16px;
+    }
+
+    .case-card {
+      min-height: 220px;
+      padding: 17px;
+      border-left: 4px solid #c7d0c5;
+    }
+
+    .case-card:hover {
+      border-color: var(--line);
+      border-left-color: var(--green);
+      box-shadow: var(--shadow);
+    }
+
+    .client {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .summary {
+      color: #2f3640;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .tag {
+      min-height: 25px;
+      background: #ecefe9;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .tag.maturity { background: #e8f1fb; color: var(--blue); }
+    .tag.domain { background: #e8f3ee; color: var(--green); }
+    .tag.permission { background: #f6e9e5; color: var(--red); }
+    .tag.product { background: #e6f3f5; color: var(--cyan); }
+
+    .primary-btn {
+      background: #15171c;
+      border-color: #15171c;
+      border-radius: 6px;
+    }
+
+    .primary-btn:hover {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .drawer {
+      background: #f4f5f1;
+    }
+
+    .drawer-header {
+      background: #15171c;
+      color: #fff;
+      border-bottom: 0;
+    }
+
+    .drawer .kicker {
+      color: #7ed0b0;
+    }
+
+    .drawer .kicker::before {
+      background: #7ed0b0;
+    }
+
+    .drawer h2 {
+      color: #fff;
+    }
+
+    .close-btn {
+      border-color: rgba(255, 255, 255, .22);
+      background: rgba(255, 255, 255, .08);
+      color: #fff;
+    }
+
+    .link-btn {
+      background: var(--green);
+      border-radius: 6px;
+    }
+
+    @media (max-width: 1100px) {
+      .topbar-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        position: static;
+        max-height: none;
+      }
+
+      .filter-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar-inner,
+      .workspace {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+
+      .brand {
+        padding-left: 12px;
+      }
+
+      .filter-body,
+      .case-grid,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <h1>生态AI弹药库</h1>
+          <p class="source" id="sourceText">正在读取数据...</p>
+        </div>
+        <div class="searchbox" role="search">
+          <input id="searchInput" type="search" placeholder="搜索客户、场景、产品、案例说明" autocomplete="off" />
+          <button class="clear-btn" id="clearSearch" aria-label="清空搜索" title="清空搜索">x</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="filters">
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">筛选器</div>
+            <button class="ghost-btn" id="resetFilters">重置</button>
+          </div>
+          <div class="filter-body">
+            <label>
+              一级行业
+              <select id="industryFilter"></select>
+            </label>
+            <label>
+              二级行业
+              <select id="subIndustryFilter"></select>
+            </label>
+            <label>
+              场景领域
+              <select id="domainFilter"></select>
+            </label>
+            <label>
+              成熟度
+              <select id="maturityFilter"></select>
+            </label>
+            <label>
+              飞书产品
+              <select id="productFilter"></select>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">当前视图</div>
+          </div>
+          <div class="filter-body">
+            <div class="stats">
+              <div class="stat">
+                <strong id="totalStat">0</strong>
+                <span>全部案例</span>
+              </div>
+              <div class="stat">
+                <strong id="visibleStat">0</strong>
+                <span>当前结果</span>
+              </div>
+              <div class="stat">
+                <strong id="externalStat">0</strong>
+                <span>可对外</span>
+              </div>
+              <div class="stat">
+                <strong id="m4Stat">0</strong>
+                <span>M4 案例</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="content">
+        <div class="toolbar">
+          <div>
+            <div class="result-count" id="resultCount">0 个案例</div>
+            <div class="active-filters" id="activeFilters"></div>
+          </div>
+          <div class="sort-row">
+            排序
+            <select id="sortSelect">
+              <option value="rating">推荐评级优先</option>
+              <option value="maturity">成熟度优先</option>
+              <option value="client">客户名称</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="case-grid" id="caseGrid"></div>
+        <div class="empty" id="emptyState">没有匹配的案例，试试减少筛选条件。</div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="kicker">案例详情</div>
+        <h2 id="drawerTitle"></h2>
+      </div>
+      <button class="close-btn" id="closeDrawer" aria-label="关闭详情" title="关闭详情">x</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script src="./data.js"></script>
+  <script>
+    const payload = window.AI_AMMO_DATA || { source: {}, records: [] };
+    const records = (payload.records || []).map(normalizeRecord);
+    const state = {
+      query: "",
+      filters: {
+        industry: "",
+        subIndustry: "",
+        domain: "",
+        maturity: "",
+        product: ""
+      },
+      sort: "rating"
+    };
+
+    const el = {
+      sourceText: document.querySelector("#sourceText"),
+      searchInput: document.querySelector("#searchInput"),
+      clearSearch: document.querySelector("#clearSearch"),
+      resetFilters: document.querySelector("#resetFilters"),
+      industryFilter: document.querySelector("#industryFilter"),
+      subIndustryFilter: document.querySelector("#subIndustryFilter"),
+      domainFilter: document.querySelector("#domainFilter"),
+      maturityFilter: document.querySelector("#maturityFilter"),
+      productFilter: document.querySelector("#productFilter"),
+      sortSelect: document.querySelector("#sortSelect"),
+      totalStat: document.querySelector("#totalStat"),
+      visibleStat: document.querySelector("#visibleStat"),
+      externalStat: document.querySelector("#externalStat"),
+      m4Stat: document.querySelector("#m4Stat"),
+      resultCount: document.querySelector("#resultCount"),
+      activeFilters: document.querySelector("#activeFilters"),
+      caseGrid: document.querySelector("#caseGrid"),
+      emptyState: document.querySelector("#emptyState"),
+      drawer: document.querySelector("#drawer"),
+      drawerBackdrop: document.querySelector("#drawerBackdrop"),
+      drawerTitle: document.querySelector("#drawerTitle"),
+      drawerBody: document.querySelector("#drawerBody"),
+      closeDrawer: document.querySelector("#closeDrawer")
+    };
+
+    boot();
+
+    function boot() {
+      el.sourceText.textContent = `${payload.source.tableName || "全行业AI案例"} · ${records.length} 条 · 同步于 ${payload.source.syncedAt || ""}`;
+      buildFilter(el.industryFilter, pickOptions("industry"), "全部一级行业");
+      buildFilter(el.subIndustryFilter, pickOptions("subIndustry"), "全部二级行业");
+      buildFilter(el.domainFilter, pickOptions("domain"), "全部场景");
+      buildFilter(el.maturityFilter, pickOptions("maturity", maturityWeight), "全部成熟度");
+      buildFilter(el.productFilter, pickOptions("products"), "全部产品");
+      el.totalStat.textContent = records.length;
+      el.externalStat.textContent = records.filter((item) => item.permission.includes("可对外")).length;
+      el.m4Stat.textContent = records.filter((item) => item.maturity.includes("M4")).length;
+      bindEvents();
+      render();
+    }
+
+    function bindEvents() {
+      el.searchInput.addEventListener("input", () => {
+        state.query = el.searchInput.value.trim();
+        render();
+      });
+      el.clearSearch.addEventListener("click", () => {
+        el.searchInput.value = "";
+        state.query = "";
+        render();
+      });
+      el.resetFilters.addEventListener("click", () => {
+        state.query = "";
+        el.searchInput.value = "";
+        Object.keys(state.filters).forEach((key) => state.filters[key] = "");
+        [el.industryFilter, el.subIndustryFilter, el.domainFilter, el.maturityFilter, el.productFilter]
+          .forEach((select) => select.value = "");
+        render();
+      });
+      [
+        ["industry", el.industryFilter],
+        ["subIndustry", el.subIndustryFilter],
+        ["domain", el.domainFilter],
+        ["maturity", el.maturityFilter],
+        ["product", el.productFilter]
+      ].forEach(([key, select]) => {
+        select.addEventListener("change", () => {
+          state.filters[key] = select.value;
+          render();
+        });
+      });
+      el.sortSelect.addEventListener("change", () => {
+        state.sort = el.sortSelect.value;
+        render();
+      });
+      el.closeDrawer.addEventListener("click", closeDrawer);
+      el.drawerBackdrop.addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeDrawer();
+      });
+    }
+
+    function render() {
+      const filtered = records.filter(matchesState).sort(sortRecords);
+      el.visibleStat.textContent = filtered.length;
+      el.resultCount.textContent = `${filtered.length} 个案例`;
+      renderActiveFilters();
+      el.caseGrid.innerHTML = filtered.map(renderCard).join("");
+      el.emptyState.style.display = filtered.length ? "none" : "block";
+      el.caseGrid.querySelectorAll("[data-open]").forEach((button) => {
+        button.addEventListener("click", () => openDrawer(button.dataset.open));
+      });
+    }
+
+    function renderActiveFilters() {
+      const chips = [];
+      if (state.query) chips.push(`搜索: ${state.query}`);
+      Object.entries(state.filters).forEach(([key, value]) => {
+        if (value) chips.push(`${filterLabel(key)}: ${value}`);
+      });
+      el.activeFilters.innerHTML = chips.length
+        ? chips.map((chip) => `<span class="chip">${escapeHtml(chip)}</span>`).join("")
+        : `<span>展示全部案例，可用左侧条件缩小范围。</span>`;
+    }
+
+    function renderCard(item) {
+      const topTags = [
+        ...item.maturity.map((value) => tag(value, "maturity")),
+        ...item.domain.slice(0, 2).map((value) => tag(value, "domain")),
+        ...item.permission.slice(0, 1).map((value) => tag(value, "permission"))
+      ].join("");
+      const products = item.products.slice(0, 3).map((value) => tag(value, "product")).join("");
+      return `
+        <article class="case-card">
+          <div>
+            <div class="case-head">
+              <h2 class="client">${escapeHtml(item.client || "未命名客户")}</h2>
+              <span class="rating" title="推荐评级">${renderStars(item.rating)}</span>
+            </div>
+            <div class="meta-row">${topTags}</div>
+          </div>
+          <p class="summary">${escapeHtml(item.summary || "暂无弹药说明")}</p>
+          <div>
+            <div class="meta-row">${products}</div>
+            <div class="card-actions">
+              <span class="text-muted">${escapeHtml(joinValues([item.industry, item.subIndustry].flat()))}</span>
+              <button class="primary-btn" data-open="${escapeHtml(item.id)}">查看详情</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function openDrawer(id) {
+      const item = records.find((record) => record.id === id);
+      if (!item) return;
+      const parsedLink = parseCaseLink(item.caseLink);
+      el.drawerTitle.textContent = item.client || "未命名客户";
+      el.drawerBody.innerHTML = `
+        <div class="meta-row">
+          ${item.permission.map((value) => tag(value, "permission")).join("")}
+          ${item.maturity.map((value) => tag(value, "maturity")).join("")}
+          ${item.domain.map((value) => tag(value, "domain")).join("")}
+          ${item.products.map((value) => tag(value, "product")).join("")}
+        </div>
+        <div class="detail-grid">
+          ${kv("一级行业", joinValues(item.industry))}
+          ${kv("二级行业", joinValues(item.subIndustry))}
+          ${kv("推荐评级", item.rating ? `${item.rating} 星` : "未评级")}
+          ${kv("是否AI实践", item.aiPractice || "未填写")}
+          ${kv("使用人数", item.users || "未填写")}
+          ${kv("使用频次/用量", item.usage || "未填写")}
+        </div>
+        <section class="detail-section">
+          <h3>弹药说明</h3>
+          <p>${escapeHtml(item.summary || "暂无")}</p>
+        </section>
+        <section class="detail-section">
+          <h3>场景描述 / 输出结果</h3>
+          <p>${escapeHtml(item.detail || "暂无")}</p>
+        </section>
+        ${parsedLink.url ? `<a class="link-btn" href="${escapeAttribute(parsedLink.url)}" target="_blank" rel="noreferrer">打开原文</a>` : ""}
+      `;
+      el.drawer.classList.add("open");
+      el.drawerBackdrop.classList.add("open");
+      el.drawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeDrawer() {
+      el.drawer.classList.remove("open");
+      el.drawerBackdrop.classList.remove("open");
+      el.drawer.setAttribute("aria-hidden", "true");
+    }
+
+    function matchesState(item) {
+      const haystack = [
+        item.client,
+        item.summary,
+        item.detail,
+        item.caseLink,
+        item.aiPractice,
+        item.users,
+        item.usage,
+        ...item.permission,
+        ...item.industry,
+        ...item.subIndustry,
+        ...item.domain,
+        ...item.maturity,
+        ...item.products
+      ].join(" ").toLowerCase();
+      const queryOk = !state.query || haystack.includes(state.query.toLowerCase());
+      return queryOk
+        && includesFilter(item.industry, state.filters.industry)
+        && includesFilter(item.subIndustry, state.filters.subIndustry)
+        && includesFilter(item.domain, state.filters.domain)
+        && includesFilter(item.maturity, state.filters.maturity)
+        && includesFilter(item.products, state.filters.product);
+    }
+
+    function sortRecords(a, b) {
+      if (state.sort === "client") return (a.client || "").localeCompare(b.client || "", "zh-Hans-CN");
+      if (state.sort === "maturity") return maxMaturity(b) - maxMaturity(a) || (b.rating || 0) - (a.rating || 0);
+      return (b.rating || 0) - (a.rating || 0) || maxMaturity(b) - maxMaturity(a);
+    }
+
+    function normalizeRecord(record) {
+      return {
+        id: record.id,
+        client: valueText(record["客户简称"]),
+        summary: valueText(record["弹药说明"]),
+        caseLink: valueText(record["案例链接"]),
+        detail: valueText(record["场景描述.输出结果"]),
+        rating: Number(record["推荐评级"] || 0),
+        permission: valueList(record["CSM文档权限"]),
+        industry: valueList(record["客户一级行业"]),
+        subIndustry: valueList(record["客户二级行业"]),
+        domain: valueList(record["场景领域"]),
+        maturity: valueList(record["AI应用成熟度"]),
+        products: valueList(record["使用飞书产品"]),
+        aiPractice: valueText(record["是否AI实践"]),
+        users: valueText(record["使用人数"]),
+        usage: valueText(record["使用频次/用量"])
+      };
+    }
+
+    function pickOptions(key, sorter) {
+      const values = new Set();
+      records.forEach((item) => valueList(item[key]).forEach((value) => values.add(value)));
+      const list = Array.from(values).filter(Boolean);
+      return sorter ? list.sort((a, b) => sorter(b) - sorter(a)) : list.sort((a, b) => a.localeCompare(b, "zh-Hans-CN"));
+    }
+
+    function buildFilter(select, options, allLabel) {
+      select.innerHTML = [`<option value="">${escapeHtml(allLabel)}</option>`]
+        .concat(options.map((value) => `<option value="${escapeAttribute(value)}">${escapeHtml(value)}</option>`))
+        .join("");
+    }
+
+    function valueList(value) {
+      if (Array.isArray(value)) return value.filter(Boolean).map(String);
+      if (value === null || value === undefined || value === "") return [];
+      return [String(value)];
+    }
+
+    function valueText(value) {
+      if (Array.isArray(value)) return value.filter(Boolean).join("、");
+      if (value === null || value === undefined) return "";
+      return String(value);
+    }
+
+    function includesFilter(values, selected) {
+      return !selected || values.includes(selected);
+    }
+
+    function tag(value, kind) {
+      return `<span class="tag ${kind || ""}">${escapeHtml(value)}</span>`;
+    }
+
+    function kv(label, value) {
+      return `<div class="kv"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || "未填写")}</strong></div>`;
+    }
+
+    function renderStars(rating) {
+      const value = Math.max(0, Math.min(3, Number(rating || 0)));
+      return "★".repeat(value) + "☆".repeat(3 - value);
+    }
+
+    function maxMaturity(item) {
+      return Math.max(0, ...item.maturity.map(maturityWeight));
+    }
+
+    function maturityWeight(value) {
+      const match = String(value || "").match(/M(\d+)/i);
+      return match ? Number(match[1]) : 0;
+    }
+
+    function filterLabel(key) {
+      return {
+        industry: "一级行业",
+        subIndustry: "二级行业",
+        domain: "场景",
+        maturity: "成熟度",
+        product: "产品"
+      }[key] || key;
+    }
+
+    function joinValues(values) {
+      return valueList(values).join(" / ") || "未填写";
+    }
+
+    function parseCaseLink(text) {
+      const raw = valueText(text);
+      const markdown = raw.match(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/);
+      if (markdown) return { title: markdown[1], url: markdown[2] };
+      const url = raw.match(/https?:\/\/[^\s)]+/);
+      return { title: raw, url: url ? url[0] : "" };
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeAttribute(value) {
+      return escapeHtml(value).replaceAll("`", "&#096;");
+    }
+  </script>
+</body>
+</html>
